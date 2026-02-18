@@ -1,0 +1,27 @@
+.site-title{
+    background-size:cover;
+    height: 93vh;
+    display: flex; /*for making the text center*/
+    justify-content: center; /*for making the text center horizontally*/
+}
+
+.site-background{
+    padding-top: 12rem; /*padding between text*/
+    padding-left: 10rem;
+    padding-right: 10rem;
+    text-align: center;
+    background-color: #1DB954;
+}
+
+.homepage2{
+    padding-top: 12rem; /*padding between text*/
+    padding-left: 10rem;
+    padding-right: 10rem;
+    height: 85vh;
+    text-align: center;
+    background-color: pink;
+}
+
+.form{
+    background-color: aquamarine;
+}
