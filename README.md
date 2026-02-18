@@ -27,5 +27,4 @@ Frontend:
 
 ## Setup
 
-### Backend
-1. Create `.env` file:
+### Backend profile backend and frontend 

@@ -1,26 +1,36 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useSession } from "../SessionContext";
 
 function InstantStats() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  
+  const [searchParams] = useSearchParams();
+  const sessionFromURL = searchParams.get("session");
+  const { setSession } = useSession();
 
-  const params = new URLSearchParams(window.location.search);
-  const session = params.get("session");
+  // Save session to context when we get it from URL
+  useEffect(() => {
+    if (sessionFromURL) {
+      setSession(sessionFromURL);
+    }
+  }, [sessionFromURL, setSession]);
 
   useEffect(() => {
-    if (!session) {
+    if (!sessionFromURL) {
       setError("Missing session. Please log in again.");
       return;
     }
 
-    fetch(`http://127.0.0.1:8000/api/instant-stats?session=${session}`)
+    fetch(`http://127.0.0.1:8000/api/instant-stats?session=${sessionFromURL}`)
       .then(res => {
         if (!res.ok) throw new Error("Failed to fetch stats");
         return res.json();
       })
       .then(json => setData(json))
       .catch(err => setError(err.message));
-  }, [session]);
+  }, [sessionFromURL]);
 
   if (error) return <p>{error}</p>;
   if (!data) return <p>Loading...</p>;
@@ -39,7 +49,7 @@ function InstantStats() {
           <div key={range}>
             <h3>{ranges[range]}</h3>
             <ol>
-              {data.top_tracks[range].map((t, i) => (
+              {data.top_tracks[range].slice(0, 10).map((t, i) => (
                 <li key={i}>
                   {t.name} — {t.artist}
                 </li>
