@@ -19,12 +19,14 @@ function CustomNavbar() {
             {session ? (
               <>
                 <Nav.Link as={Link} to={`/instant-stats?session=${session}`}>Your Stats</Nav.Link>
-                <Nav.Link as={Link} to="/audio-profile">Audio Profile</Nav.Link>
+                <Nav.Link as={Link} to={`/audio-profile?session=${session}`}>Audio Profile</Nav.Link>
+                <Nav.Link as={Link} to="/recommendations">Your Reccs</Nav.Link>
               </>
             ) : (
               <>
                 <Nav.Link as={Link} to="/instant-stats">Your Stats</Nav.Link>
                 <Nav.Link as={Link} to="/audio-profile">Audio Profile</Nav.Link>
+                <Nav.Link as={Link} to="/obscurity-score">Obscurity Score</Nav.Link>
               </>
             )}
             <NavDropdown title="Dropdown" id="basic-nav-dropdown">
