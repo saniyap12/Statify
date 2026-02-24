@@ -374,12 +374,22 @@ def obscurity_score(session: str):
     }
 
 @app.get("/api/recommendations")
-def get_recommendations(mood: str):
+def get_recommendations(session: str, mood: str):
 
-    token = get_access_token()
+    session_data = sessions.get(session)
+
+    if not session_data:
+        return JSONResponse({"error": "invalid session"}, status_code=401)
+
+    # TTL check
+    if time.time() - session_data["timestamp"] > TTL:
+        del sessions[session]
+        return JSONResponse({"error": "session expired"}, status_code=401)
+
+    access_token = session_data["token_info"]["access_token"]
 
     headers = {
-        "Authorization": f"Bearer {token}"
+        "Authorization": f"Bearer {access_token}"
     }
 
     url = "https://api.spotify.com/v1/search"
@@ -389,20 +399,44 @@ def get_recommendations(mood: str):
         "limit": 10
     }
 
+    # Construct full URL for debugging
+    from urllib.parse import urlencode
+    full_url = f"{url}?{urlencode(params)}"
+
+    print("\n=== RECOMMENDATIONS DEBUG ===")
+    print("ACCESS TOKEN (first 20 chars):", access_token[:20])
+    print("FULL REQUEST URL:", full_url)
+    print("HEADERS:", headers)
+    print("================================\n")
+
     response = requests.get(url, headers=headers, params=params)
 
+    print("SPOTIFY STATUS CODE:", response.status_code)
+    print("SPOTIFY RESPONSE TEXT:", response.text[:500])
+    print("=== END DEBUG ===\n")
+
     if response.status_code != 200:
-        return {"error": response.text}
+        return JSONResponse(
+            {
+                "spotify_status": response.status_code,
+                "spotify_response": response.text
+            },
+            status_code=response.status_code
+        )
 
     data = response.json()
 
     playlists = []
+    for item in data.get("playlists", {}).get("items", []):
+        try:
+            playlists.append({
+                "name": item.get("name"),
+                "url": item.get("external_urls", {}).get("spotify"),
+                "image": item.get("images")[0]["url"] if item.get("images") else None
+            })
+        except Exception as e:
+            print("ERROR PROCESSING PLAYLIST:", e)
+            continue
 
-    for item in data["playlists"]["items"]:
-        playlists.append({
-            "name": item["name"],
-            "url": item["external_urls"]["spotify"],
-            "image": item["images"][0]["url"] if item["images"] else None
-        })
 
     return playlists
